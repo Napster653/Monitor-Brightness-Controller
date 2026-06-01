@@ -1,12 +1,25 @@
 """
 Monitor Brightness Controller
 """
+import os
+import sys
 from typing import List
 
 import monitorcontrol
 import pkg_resources
 import pystray
 from PIL import Image
+
+
+def get_resource_path(relative_path):
+    # Determine if the app is bundled by PyInstaller
+    if hasattr(sys, '_MEIPASS'):
+        # Use the PyInstaller-specific temporary folder
+        base_path = sys._MEIPASS
+    else:
+        # Use the normal relative path for development
+        base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    return os.path.join(base_path, relative_path)
 
 
 def set_brightness(brightness: int, monitors: List[monitorcontrol.Monitor]) -> None:
@@ -68,7 +81,9 @@ def main() -> None:
     Main function
     """
     monitors = monitorcontrol.get_monitors()
-    icon = Image.open(pkg_resources.resource_filename(__name__, 'icon.png'))
+    icon_path = get_resource_path('resources/icon.png')
+
+    icon = Image.open(icon_path)
     menu = setup_menu(monitors=monitors)
     icon = pystray.Icon(name='Monitor Brightness Controller', icon=icon, title='Monitor Brightness Controller v0.2', menu=menu)
     icon.run()
